@@ -38,6 +38,10 @@ Next.js 16 App Router, React 19, TypeScript (strict), Tailwind CSS v4. The `@/*`
 
 Settings in `next.config.ts` that change how code has to be written:
 
+## Architecture
+
+Usa siempre /frontend-design para diseñar interfaces de usuario.
+
 - `cacheComponents` + `partialPrefetching`: data fetching is dynamic by default, caching is opt-in with `"use cache"` (`cacheLife`, `cacheTag`), and routes are partially prerendered, so uncached or request-time data needs a `<Suspense>` boundary. The `runtime` segment config is not supported. Client navigation keeps previous routes mounted but hidden with React `<Activity>`: component state survives leaving a page and effects are cleaned up and re-run, so game loops, timers and input listeners must handle that.
 - Tailwind runs as a Turbopack loader (`@tailwindcss/turbopack`), not through PostCSS; there is no `postcss.config` and no `tailwind.config`. Theme tokens are defined in `app/globals.css` with `@theme inline`.
 
