@@ -12,24 +12,32 @@ export function Nav() {
 
   const close = () => setOpen(false);
   const active = (isActive: boolean) => (isActive ? "active" : "");
+  const inHome = pathname === "/juegos";
   const inLibrary = pathname === "/" || pathname.startsWith("/juegos/");
   const inHall = pathname === "/salon";
+  const inAbout = pathname === "/acerca";
 
   return (
     <>
       <nav className="av-nav">
-        <Link className="logo" href="/" onClick={close}>
+        <Link className="logo" href="/juegos" onClick={close}>
           <div className="logo-mark"></div>
           <div className="logo-text neon-cyan">
             ARCADE <span className="neon-magenta">VAULT</span>
           </div>
         </Link>
         <div className="links">
+          <Link className={active(inHome)} href="/juegos">
+            Inicio
+          </Link>
           <Link className={active(inLibrary)} href="/">
             Biblioteca
           </Link>
           <Link className={active(inHall)} href="/salon">
             Salón de la Fama
+          </Link>
+          <Link className={active(inAbout)} href="/acerca" prefetch={false}>
+            Acerca de
           </Link>
         </div>
         <div className="spacer"></div>
@@ -66,11 +74,17 @@ export function Nav() {
         >
           MENÚ
         </div>
+        <Link className={active(inHome)} href="/juegos" onClick={close}>
+          Inicio
+        </Link>
         <Link className={active(inLibrary)} href="/" onClick={close}>
           Biblioteca
         </Link>
         <Link className={active(inHall)} href="/salon" onClick={close}>
           Salón de la Fama
+        </Link>
+        <Link className={active(inAbout)} href="/acerca" prefetch={false} onClick={close}>
+          Acerca de
         </Link>
         <Link
           className={active(pathname === "/auth")}

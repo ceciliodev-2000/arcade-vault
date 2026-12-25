@@ -3,6 +3,10 @@
 .playwright-mcp/*
 !.playwright-mcp/.gitkeep
 
+# capturas de Playwright MCP: se conserva la carpeta, no su contenido
+screenshots/*
+!screenshots/.gitkeep
+
 # dependencies
 /node_modules
 /.pnp
