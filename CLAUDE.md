@@ -32,6 +32,10 @@ Run `next typegen` before `tsc`: global route types such as `LayoutProps<"/">` a
 
 No test framework is configured.
 
+## Screenshots
+
+Toda captura del MCP de Playwright va en `screenshots/`: pasa siempre `filename` con ese prefijo (p. ej. `screenshots/juegos-1280.jpeg`), porque un nombre sin carpeta se guarda en la raíz del proyecto. Git conserva la carpeta e ignora su contenido.
+
 ## Architecture
 
 Next.js 16 App Router, React 19, TypeScript (strict), Tailwind CSS v4. The `@/*` import alias resolves to the repository root (there is no `src/`).

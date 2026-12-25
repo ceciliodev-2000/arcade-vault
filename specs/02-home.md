@@ -1,6 +1,6 @@
 # SPEC 02 — Home de Arcade Vault
 
-> **Estado:** Aprovado
+> **Estado:** Implementado
 > **Depende de:** SPEC 01
 > **Fecha:** 2026-12-25
 > **Objetivo:** Implementar en `/juegos`, como réplica fiel y solo visual, el Home de `refereneces/templates/home-about/`, con la pestaña "Acerca de" visible pero sin implementar.
