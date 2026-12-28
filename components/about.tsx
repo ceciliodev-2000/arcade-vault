@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useId, useRef, useState } from "react";
+import { sendContactMessage } from "@/app/acerca/actions";
+import { CONTACT_MAX_LENGTH, type ContactInput } from "@/lib/contact";
 
 type IconKind = "HEART" | "BROWSER" | "PLANT";
 
@@ -18,7 +20,11 @@ const HIGHLIGHTS: {
   { icon: "PLANT", text: "PROYECTO EN CONSTANTE CRECIMIENTO", color: "green" },
 ];
 
-const EMPTY_FORM = { name: "", email: "", msg: "" };
+const EMPTY_FORM: ContactInput = { name: "", email: "", msg: "", website: "" };
+
+type Status =
+  | { step: "editing" | "sending" | "error" }
+  | { step: "sent"; name: string };
 
 export function About() {
   const rootRef = useReveal();
@@ -118,39 +124,54 @@ function useReveal() {
 function ContactForm() {
   const id = useId();
   const [form, setForm] = useState(EMPTY_FORM);
-  const [sent, setSent] = useState<string | null>(null);
+  const [status, setStatus] = useState<Status>({ step: "editing" });
   const [shake, setShake] = useState(false);
 
-  const update = (field: keyof typeof EMPTY_FORM, value: string) =>
+  const sending = status.step === "sending";
+
+  const update = (field: keyof ContactInput, value: string) =>
     setForm((current) => ({ ...current, [field]: value }));
 
-  // Envío simulado, como en la plantilla.
-  const submit = (e: React.SubmitEvent<HTMLFormElement>) => {
+  const submit = async (e: React.SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
+    if (sending) return;
     if (!form.name.trim() || !form.email.trim() || !form.msg.trim()) {
       setShake(true);
       setTimeout(() => setShake(false), 400);
       return;
     }
-    setSent(form.name.trim());
+    setStatus({ step: "sending" });
+    try {
+      const result = await sendContactMessage(form);
+      setStatus(
+        result.ok
+          ? { step: "sent", name: form.name.trim() }
+          : { step: "error" },
+      );
+    } catch {
+      setStatus({ step: "error" });
+    }
   };
 
   const reset = () => {
-    setSent(null);
+    setStatus({ step: "editing" });
     setForm(EMPTY_FORM);
   };
+
+  const retry = () => setStatus({ step: "editing" });
 
   return (
     <form
       className={"contact-form" + (shake ? " shake" : "")}
       onSubmit={submit}
     >
-      {sent === null ? (
+      {status.step === "editing" || status.step === "sending" ? (
         <>
           <div className="field">
             <label htmlFor={id + "name"}>NOMBRE</label>
             <input
               id={id + "name"}
+              maxLength={CONTACT_MAX_LENGTH.name}
               value={form.name}
               onChange={(e) => update("name", e.target.value)}
               placeholder="px_kai"
@@ -161,6 +182,7 @@ function ContactForm() {
             <input
               id={id + "email"}
               type="email"
+              maxLength={CONTACT_MAX_LENGTH.email}
               value={form.email}
               onChange={(e) => update("email", e.target.value)}
               placeholder="jugador@vault.gg"
@@ -171,48 +193,89 @@ function ContactForm() {
             <textarea
               id={id + "msg"}
               rows={5}
+              maxLength={CONTACT_MAX_LENGTH.msg}
               value={form.msg}
               onChange={(e) => update("msg", e.target.value)}
               placeholder="Cuéntanos qué tienes en mente…"
+            />
+          </div>
+          {/* Trampa para bots: fuera de la vista y del orden de tabulación. */}
+          <div
+            aria-hidden="true"
+            style={{ position: "absolute", left: -10000 }}
+          >
+            <input
+              name="website"
+              tabIndex={-1}
+              autoComplete="off"
+              value={form.website}
+              onChange={(e) => update("website", e.target.value)}
             />
           </div>
           <button
             className="btn xl press"
             type="submit"
             style={{ width: "100%" }}
+            disabled={sending}
           >
-            ▶  ENVIAR MENSAJE
+            {sending ? "ENVIANDO…" : "▶  ENVIAR MENSAJE"}
           </button>
         </>
+      ) : status.step === "sent" ? (
+        <Terminal>
+          <div className="line dim">[OK] Conectando con servidor…</div>
+          <div className="line dim">[OK] Validando contenido…</div>
+          <div className="line dim">[OK] Transmitiendo paquete…</div>
+          <div className="line success">
+            &gt; MENSAJE RECIBIDO. TE RESPONDEREMOS PRONTO. GRACIAS,{" "}
+            {status.name.toUpperCase()}.<span className="caret">_</span>
+          </div>
+          <div style={{ marginTop: 18 }}>
+            <button className="btn ghost" type="button" onClick={reset}>
+              ENVIAR OTRO MENSAJE
+            </button>
+          </div>
+        </Terminal>
       ) : (
-        <div className="terminal-success">
-          <div className="term-bar">
-            <span className="dot r"></span>
-            <span className="dot y"></span>
-            <span className="dot g"></span>
-            <span className="term-title">VAULT-OS {"//"} TERMINAL</span>
+        <Terminal error>
+          <div className="line failure" role="alert">
+            [ERROR] NO SE PUDO TRANSMITIR EL MENSAJE. INTÉNTALO DE NUEVO.
           </div>
-          <div className="term-body">
-            <div className="line">
-              <span className="prompt">vault@arcade:~$</span> ./send_message
-              --to=team
-            </div>
-            <div className="line dim">[OK] Conectando con servidor…</div>
-            <div className="line dim">[OK] Validando contenido…</div>
-            <div className="line dim">[OK] Transmitiendo paquete…</div>
-            <div className="line success">
-              &gt; MENSAJE RECIBIDO. TE RESPONDEREMOS PRONTO. GRACIAS,{" "}
-              {sent.toUpperCase()}.<span className="caret">_</span>
-            </div>
-            <div style={{ marginTop: 18 }}>
-              <button className="btn ghost" type="button" onClick={reset}>
-                ENVIAR OTRO MENSAJE
-              </button>
-            </div>
+          <div style={{ marginTop: 18 }}>
+            <button className="btn ghost" type="button" onClick={retry}>
+              REINTENTAR
+            </button>
           </div>
-        </div>
+        </Terminal>
       )}
     </form>
+  );
+}
+
+// Marco de terminal; con error se pinta en rojo.
+function Terminal({
+  error = false,
+  children,
+}: {
+  error?: boolean;
+  children: React.ReactNode;
+}) {
+  return (
+    <div className={"terminal-success" + (error ? " terminal-error" : "")}>
+      <div className="term-bar">
+        <span className="dot r"></span>
+        <span className="dot y"></span>
+        <span className="dot g"></span>
+        <span className="term-title">VAULT-OS {"//"} TERMINAL</span>
+      </div>
+      <div className="term-body">
+        <div className="line">
+          <span className="prompt">vault@arcade:~$</span> ./send_message
+          --to=team
+        </div>
+        {children}
+      </div>
+    </div>
   );
 }
 
