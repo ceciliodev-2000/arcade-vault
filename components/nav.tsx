@@ -36,7 +36,7 @@ export function Nav() {
           <Link className={active(inHall)} href="/salon">
             Salón de la Fama
           </Link>
-          <Link className={active(inAbout)} href="/acerca" prefetch={false}>
+          <Link className={active(inAbout)} href="/acerca">
             Acerca de
           </Link>
         </div>
@@ -83,7 +83,7 @@ export function Nav() {
         <Link className={active(inHall)} href="/salon" onClick={close}>
           Salón de la Fama
         </Link>
-        <Link className={active(inAbout)} href="/acerca" prefetch={false} onClick={close}>
+        <Link className={active(inAbout)} href="/acerca" onClick={close}>
           Acerca de
         </Link>
         <Link
