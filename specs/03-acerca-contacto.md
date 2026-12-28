@@ -1,6 +1,6 @@
 # SPEC 03 — Acerca de y formulario de contacto
 
-> **Estado:** Implementado
+> **Estado:** Aprovado
 > **Depende de:** SPEC 02
 > **Fecha:** 2026-12-25
 > **Objetivo:** Implementar en `/acerca`, como réplica fiel de `refereneces/templates/home-about/about.jsx`, la pantalla "Acerca de" con un formulario de contacto que envía un correo real con Resend.
